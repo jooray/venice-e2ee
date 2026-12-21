@@ -7,6 +7,9 @@ This changelog summarizes user-visible changes to `venice-e2ee`. It also calls o
 ### DCAP collateral is authenticated
 
 - The `@phala/dcap-qvl` peer range is now `^0.7.5`. Releases before 0.5.3 decoded certificate revocation lists without checking their signature, issuer or validity window, and skipped any CRL they could not parse (GHSA-2cjj-h43h-m6xj), so a PCCS, or anyone able to answer in its place, decided whether a revoked PCK certificate passed. 0.7.5 also carries the fix for GHSA-hm75-537v-xx2c, which does not reach `getCollateralAndVerify()` but does reach callers who pass their own collateral to `verify()`.
+- The bump also picks up the GHSA-6q6c-vvf9-fj3w fix (TCB component comparison silently truncating), fixed in 0.4.1.
+- Added `assertDcapVerifierAvailable()` so a caller can check the installed verifier at startup rather than on the first quote.
+- Collateral that is Intel-signed and still inside its validity window is accepted, so a PCCS can still serve a CRL or TCB info from before a revocation until it expires (about 30 days for the PCK CRL and TCB info, about a year for the root CA CRL). That is inherent to DCAP; only expired or forged collateral is rejected.
 - `createDcapVerifier()` refuses to run when the installed `@phala/dcap-qvl` cannot authenticate CRLs, and treats a verifier result without a TCB status as a failure.
 - `TDRelaunchAdvised` and `TDRelaunchAdvisedConfigurationNeeded`, the TD 1.5 statuses dcap-qvl 0.7 introduced, are rejected like `OutOfDate`: the TD was launched on an out-of-date TCB.
 - Tests run a real Intel-signed quote and collateral from dcap-qvl's samples through a fake PCCS: forged, tampered, unparseable and expired CRLs and a wrong CRL issuer chain are rejected, and a revoked PCK certificate is rejected under a synthetic root. `@phala/dcap-qvl` is now a development dependency for those tests; it is still not installed or shipped by default.

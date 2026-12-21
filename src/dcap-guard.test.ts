@@ -15,6 +15,19 @@ async function verifierWith(mod: Record<string, unknown>) {
   return createDcapVerifier('https://pccs.test.invalid');
 }
 
+describe('assertDcapVerifierAvailable', () => {
+  it('rejects a dcap-qvl that does not authenticate CRLs', async () => {
+    vi.doMock('@phala/dcap-qvl', () => ({ PHALA_PCCS_URL: 'x', getCollateralAndVerify: vi.fn(), utils: {} }));
+    const { assertDcapVerifierAvailable } = await import('./dcap.js');
+    await expect(assertDcapVerifierAvailable()).rejects.toThrow(/does not authenticate CRLs/);
+  });
+
+  it('accepts the installed verifier', async () => {
+    const { assertDcapVerifierAvailable } = await import('./dcap.js');
+    await expect(assertDcapVerifierAvailable()).resolves.toBeUndefined();
+  });
+});
+
 describe('createDcapVerifier guards', () => {
   it('refuses a dcap-qvl that does not authenticate CRLs, before fetching anything', async () => {
     const getCollateralAndVerify = vi.fn(async () => ({ status: 'UpToDate', advisory_ids: [] }));

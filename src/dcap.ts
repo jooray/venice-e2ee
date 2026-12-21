@@ -54,6 +54,17 @@ async function loadPhala(): Promise<PhalaDcapModule> {
 }
 
 /**
+ * Load @phala/dcap-qvl now and check that it authenticates CRLs.
+ *
+ * `createDcapVerifier()` loads the verifier lazily, on the first quote, so a
+ * missing or outdated install would otherwise only show up as failed sessions.
+ * Call this at startup to fail there instead.
+ */
+export async function assertDcapVerifierAvailable(): Promise<void> {
+  assertAuthenticatesCrls(await loadPhala());
+}
+
+/**
  * Create a DCAP verifier backed by @phala/dcap-qvl.
  *
  * Performs full Intel TDX DCAP verification:

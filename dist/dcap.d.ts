@@ -13,6 +13,14 @@
  */
 import type { DcapVerifier } from './types.js';
 /**
+ * Load @phala/dcap-qvl now and check that it authenticates CRLs.
+ *
+ * `createDcapVerifier()` loads the verifier lazily, on the first quote, so a
+ * missing or outdated install would otherwise only show up as failed sessions.
+ * Call this at startup to fail there instead.
+ */
+export declare function assertDcapVerifierAvailable(): Promise<void>;
+/**
  * Create a DCAP verifier backed by @phala/dcap-qvl.
  *
  * Performs full Intel TDX DCAP verification:
