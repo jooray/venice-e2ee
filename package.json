@@ -34,7 +34,7 @@
     "@noble/secp256k1": "^2.1.0"
   },
   "peerDependencies": {
-    "@phala/dcap-qvl": "^0.3.9"
+    "@phala/dcap-qvl": "^0.7.5"
   },
   "peerDependenciesMeta": {
     "@phala/dcap-qvl": {
@@ -42,6 +42,9 @@
     }
   },
   "devDependencies": {
+    "@peculiar/asn1-schema": "^2.11.1",
+    "@peculiar/asn1-x509": "^2.11.1",
+    "@phala/dcap-qvl": "0.7.5",
     "esbuild": "^0.28.1",
     "typescript": "^5.4.0",
     "vitest": "^4.1.10"

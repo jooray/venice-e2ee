@@ -66,7 +66,7 @@ Venice runs on **Intel TDX** (not AMD SEV-SNP). The attestation endpoint returns
 4. Cross-check Venice's `server_verification` field
 
 **Implemented as an opt-in policy — Full client-side TDX verification:**
-1. `createDcapVerifier()` delegates certificate, signature, collateral, CRL, and TCB validation to `@phala/dcap-qvl`
+1. `createDcapVerifier()` delegates certificate, signature, collateral, CRL, and TCB validation to `@phala/dcap-qvl` (0.7.5 or later: older releases do not authenticate CRLs, and the verifier refuses them; `src/dcap.test.ts` must keep failing a forged CRL)
 2. `requireDcap: true` makes its success mandatory
 3. Parsed TDX measurements are exposed and caller-provided allowlists can be enforced
 

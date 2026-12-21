@@ -495,6 +495,30 @@ describe('verifyAttestation', () => {
     expect(result.verificationLevel).toBe('dcap');
   });
 
+  // dcap-qvl 0.7 added the TD 1.5 statuses. A TD that was launched on an
+  // out-of-date TCB is still that TD after a module update, so these stay
+  // outside the accepted set, like OutOfDate itself.
+  it.each(['OutOfDate', 'TDRelaunchAdvised', 'TDRelaunchAdvisedConfigurationNeeded', 'Revoked', 'Unknown'])(
+    'rejects TCB status %s',
+    async (status) => {
+      const result = await verifyAttestation(makeResponse(), clientNonce, {
+        dcapVerifier: async () => ({ status, advisoryIds: [] }),
+      });
+      expect(result.dcapVerified).toBe(false);
+      expect(result.errors).toContainEqual(expect.stringContaining(`unacceptable TCB status ${status}`));
+    }
+  );
+
+  it('rejects when the DCAP verifier throws on bad collateral', async () => {
+    const result = await verifyAttestation(makeResponse(), clientNonce, {
+      dcapVerifier: async () => {
+        throw new Error('CRL signature is invalid');
+      },
+    });
+    expect(result.dcapVerified).toBe(false);
+    expect(result.errors).toContainEqual(expect.stringContaining('CRL signature is invalid'));
+  });
+
   it('enforces an explicit DCAP requirement', async () => {
     const result = await verifyAttestation(makeResponse(), clientNonce, {
       requireDcap: true,

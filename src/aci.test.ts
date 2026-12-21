@@ -180,6 +180,23 @@ describe('verifyAciAttestation', () => {
     expect(failed(result)).toContain('dcap_verified');
   });
 
+  it('refuses a TD that was launched on an out-of-date TCB', async () => {
+    const relaunch: DcapVerifier = async () => ({ status: 'TDRelaunchAdvised', advisoryIds: [] });
+    const result = await verifyAciAttestation(await buildReport(), NONCE, { dcapVerifier: relaunch });
+
+    expect(failed(result)).toContain('dcap_verified');
+  });
+
+  it('refuses when the DCAP verifier throws on bad collateral', async () => {
+    const broken: DcapVerifier = async () => {
+      throw new Error('CRL signature is invalid');
+    };
+    const result = await verifyAciAttestation(await buildReport(), NONCE, { dcapVerifier: broken });
+
+    expect(failed(result)).toContain('dcap_verified');
+    expect(result.anchor).toBeNull();
+  });
+
   it('refuses an endorsement the identity key did not make', async () => {
     const result = await verifyAciAttestation(await buildReport({ breakEndorsement: true }), NONCE, {
       dcapVerifier: okDcap,

@@ -118,8 +118,10 @@ const e2ee = createVeniceE2EE({ apiKey, verifyAttestation: false });
 For full TDX DCAP verification (PCK cert chain, quote signatures, TCB evaluation), install the optional peer dependency and inject the verifier:
 
 ```bash
-npm install @phala/dcap-qvl
+npm install @phala/dcap-qvl@^0.7.5
 ```
+
+Version 0.7.5 or later is required. Older releases did not check who signed a certificate revocation list (GHSA-2cjj-h43h-m6xj), so whoever served the collateral could hide a revoked PCK certificate; `createDcapVerifier()` refuses to run on such a release rather than verify less. Any collateral problem (a CRL that is unsigned, expired or unparseable, a PCCS that does not answer) fails the quote.
 
 > **Upstream dependency note:** Current `@phala/dcap-qvl` releases depend on `elliptic`, which has an open advisory affecting ECDSA signing. This adapter uses Phala only for signature verification and never gives it a signing private key, so that key-exposure mechanism is not exercised here. If your policy rejects every dependency with an open advisory regardless of reachability, leave the optional DCAP adapter disabled until Phala changes its dependency tree.
 

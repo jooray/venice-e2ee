@@ -20,7 +20,11 @@ import type { DcapVerifier } from './types.js';
  * - Quote signature verification (ECDSA P-256)
  * - QE identity validation
  * - TCB level evaluation
- * - CRL checking
+ * - CRL checking: each CRL's signature, issuer chain and validity window are
+ *   verified, and a CRL that cannot be parsed fails the quote
+ *
+ * Every failure to fetch or verify collateral throws, so a caller treats it as
+ * a failed attestation. Requires @phala/dcap-qvl 0.7.5 or later.
  *
  * @param pccsUrl - PCCS server URL for collateral fetching. Default: Phala PCCS (https://pccs.phala.network)
  */
