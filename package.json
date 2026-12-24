@@ -47,7 +47,7 @@
     "@phala/dcap-qvl": "0.7.5",
     "esbuild": "^0.28.1",
     "typescript": "^5.4.0",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   },
   "repository": {
     "type": "git",
